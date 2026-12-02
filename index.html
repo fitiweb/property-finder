@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fitiwebs Technologies | Verified Properties</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Plus Jakarta Sans',sans-serif}
+:root{--maroon:#6B0F2A;--gold:#D4A017;--green:#25D366;--dark:#12060A;--light:#FFF8F0}
+body{background:var(--light)}
+header{background:var(--maroon);color:#fff;padding:14px 20px;position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:800;font-size:20px;line-height:1}.logo span{color:var(--gold);font-size:11px;letter-spacing:2px;display:block}
+nav{display:flex;gap:12px}nav a,nav button{color:#fff;text-decoration:none;font-size:13px;font-weight:700;background:none;border:0;cursor:pointer}
+.hero{background:linear-gradient(180deg,rgba(107,15,42,.92),rgba(18,6,10,.85)),url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1200&q=80');background-size:cover;background-position:center;color:#fff;padding:44px 20px 28px;text-align:center}
+.hero h1{font-size:32px;line-height:1.1}.hero h1 em{color:var(--gold);font-style:normal}
+.badge{display:inline-block;background:var(--gold);color:#000;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;margin-bottom:12px}
+.search-box{background:#fff;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;max-width:900px;margin:20px auto 0;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.search-box input,.search-box select,.form input,.form select,.form textarea{padding:13px;border:1px solid #ddd;border-radius:10px;width:100%;font-size:14px}
+.search-box button{background:var(--maroon);color:#fff;border:0;padding:14px;border-radius:10px;font-weight:800;cursor:pointer}
+.status{margin-top:12px;font-size:12px;padding:8px 12px;border-radius:999px;display:inline-block;background:rgba(255,255,255,.15)}
+.status.live{background:#25D366;color:#fff}.status.offline{background:#ff4444;color:#fff}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:16px 20px}
+.filters button{white-space:nowrap;padding:10px 16px;border-radius:999px;border:1px solid #ddd;background:#fff;cursor:pointer;font-weight:700}
+.filters button.active{background:var(--maroon);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;padding:0 20px 20px}
+.card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.07);cursor:pointer}
+.card img{width:100%;height:200px;object-fit:cover}
+.card-body{padding:14px}.tag{font-size:11px;font-weight:800;color:var(--maroon);text-transform:uppercase}
+.price{font-size:19px;font-weight:800;margin:6px 0}.loc{font-size:13px;color:#666}
+.verified{display:inline-block;background:#E8FDF0;color:#0a7a33;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800;margin-top:8px}
+.actions{display:flex;gap:8px;margin-top:12px}.actions button{flex:1;padding:11px;border-radius:10px;border:0;font-weight:800;cursor:pointer}
+.btn-view{background:#111;color:#fff}.btn-wa{background:var(--green);color:#fff}
+.section{padding:26px 20px;max-width:1100px;margin:auto}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:flex-end;justify-content:center;z-index:300}
+.modal.open{display:flex}.modal-box{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px}
+.modal-box img{width:100%;height:240px;object-fit:cover;border-radius:14px}
+.close{float:right;background:#111;color:#fff;border:0;width:32px;height:32px;border-radius:50%;cursor:pointer}
+.form{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.form button{background:var(--maroon);color:#fff;border:0;padding:14px;border-radius:10px;font-weight:800;cursor:pointer}
+.admin-list{margin-top:16px;display:flex;flex-direction:column;gap:10px}
+.admin-item{display:flex;gap:10px;align-items:center;background:#f8f8f8;padding:10px;border-radius:12px}
+.admin-item img{width:70px;height:55px;object-fit:cover;border-radius:8px}
+.admin-item b{font-size:13px}.admin-item small{color:#666}
+.admin-item button{margin-left:auto;padding:8px 10px;border-radius:8px;border:0;cursor:pointer;font-weight:700}
+.btn-edit{background:#FFE9A8}.btn-del{background:#FFD1D1}
+footer{background:var(--maroon);color:#fff;padding:26px 20px;text-align:center}
+footer a{color:var(--gold);text-decoration:none;font-weight:800}
+@media(min-width:700px){.search-box{flex-direction:row}.hero h1{font-size:46px}.modal{align-items:center}.modal-box{border-radius:20px}}
+</style>
+</head>
+<body>
+<header><div class="logo">FITIWEBS<span>TECHNOLOGIES</span></div><nav><a href="#listings">Properties</a><button onclick="openAdminLogin()">🔐 Admin</button></nav></header>
+
+<section class="hero">
+<div class="badge">✅ 100% VERIFIED • BY FITIWEBS TECHNOLOGIES</div>
+<h1>Verified Land & Houses<br><em>Without Stress.</em></h1>
+<p>Every listing is inspected & verified. Chat directly on WhatsApp.</p>
+<div class="search-box">
+<input id="searchInput" placeholder="Search: Lekki, Abuja, Gwarimpa...">
+<select id="typeFilter"><option value="all">All Types</option><option value="Land">Land</option><option value="House">House</option><option value="Rent">Rent</option><option value="Shortlet">Shortlet</option></select>
+<button onclick="applySearch()">Search →</button>
+</div>
+<div><span id="syncStatus" class="status">🔄 Connecting to Supabase...</span></div>
+<p style="margin-top:10px;font-size:13px"><b id="count">0</b> Verified Listings • <b>2,400+</b> Happy Clients</p>
+</section>
+
+<div class="filters">
+<button class="active" onclick="setFilter('all',this)">All</button>
+<button onclick="setFilter('Land',this)">Land</button>
+<button onclick="setFilter('House',this)">House</button>
+<button onclick="setFilter('Rent',this)">Rent</button>
+<button onclick="setFilter('Shortlet',this)">Shortlet</button>
+</div>
+<main id="listings" class="grid"><p style="padding:20px">Loading properties...</p></main>
+
+<section class="section">
+<div style="background:#12060A;color:#fff;border-radius:20px;padding:20px">
+<h3>📦 Diaspora Payment Tracker</h3><p style="color:#ccc;font-size:13px">Try FT-001</p>
+<input id="clientId" placeholder="Enter Client ID" style="width:100%;padding:13px;border-radius:10px;border:0;margin:10px 0">
+<button onclick="track()" style="background:#D4A017;padding:13px;border-radius:10px;border:0;font-weight:800;width:100%">Track →</button>
+<div id="trackResult" style="margin-top:12px;line-height:1.7"></div>
+</div>
+</section>
+
+<footer><h3>FITIWEBS TECHNOLOGIES</h3><p style="margin:10px 0;font-size:13px">Verified Properties • Websites • Apps • Digital Solutions</p><p>📞 Call: <a href="tel:+2348103439589">08103439589</a> | 💬 WhatsApp: <a href="https://wa.me/2348130289961">08130289961</a></p><p style="margin-top:10px;font-size:11px;opacity:.8">© 2026 Fitiwebs Technologies</p></footer>
+
+<div class="modal" id="modal"><div class="modal-box" id="modalBox"></div></div>
+<div class="modal" id="loginModal"><div class="modal-box"><button class="close" onclick="closeModal('loginModal')">X</button><h2>🔐 Admin Login</h2><div class="form"><input id="adminPass" type="password" placeholder="Password"><button onclick="loginAdmin()">Login →</button><p style="font-size:12px;color:#888">Demo: <b>fitiwebs123</b></p></div></div></div>
+<div class="modal" id="adminModal"><div class="modal-box" style="max-width:720px"><button class="close" onclick="closeModal('adminModal')">X</button><h2>⚙️ Fitiwebs Admin Panel — LIVE DATABASE</h2><p style="font-size:13px;color:#666">Add here = Shows to everyone worldwide instantly.</p>
+<div class="form">
+<input id="f_title" placeholder="Title e.g. Full Plot - Gwarimpa Abuja">
+<input id="f_priceText" placeholder="Price Text e.g. ₦18,000,000">
+<input id="f_priceNum" type="number" placeholder="Price Number e.g. 18000000">
+<input id="f_loc" placeholder="Location">
+<select id="f_type"><option>Land</option><option>House</option><option>Rent</option><option>Shortlet</option></select>
+<input id="f_img" placeholder="Photo URL - Unsplash link">
+<textarea id="f_desc" rows="3" placeholder="Description"></textarea>
+<input id="f_bed" placeholder="Bed e.g. 5 Bed • 6 Bath">
+<button onclick="saveProperty()">💾 Save to Supabase (Live)</button>
+<button onclick="resetForm()" style="background:#eee;color:#111">Clear Form</button>
+</div>
+<h3 style="margin-top:18px">Live Listings (<span id="adminCount">0</span>)</h3>
+<div class="admin-list" id="adminList"></div>
+</div></div>
+
+<script>
+// ============ 🔧 PASTE YOUR SUPABASE KEYS HERE ============
+const SUPABASE_URL = "https://waagnrdzjfwlcgewxmeq.supabase.co"; // e.g. https://xxxxx.supabase.co
+const SUPABASE_KEY = "sb_publishable_7bGWuutQe0MEbu736q6YmA_aVm4Nlrx"; // e.g. eyJhbG...
+const ADMIN_PASS = "fitiwebs123";
+// =========================================================
+
+const WA_NUMBER="2348167013743";
+const CALL_NUMBER="09132064109";
+let supabaseClient = null;
+let properties = [];
+let currentFilter='all';
+let editId=null;
+
+const defaultProps=[
+{id:1,title:"Full Plot — Gwarimpa, Abuja",type:"Land",price:18000000,price_text:"₦18,000,000",loc:"Gwarimpa, Abuja",img:"https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800&q=80",description:"Dry land, fenced, C of O.",bed:"—",docs:"C of O"},
+{id:2,title:"5-Bed Villa — Lekki Phase 1",type:"House",price:285000000,price_text:"₦285,000,000",loc:"Lekki Phase 1, Lagos",img:"https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&q=80",description:"Pool, BQ, smart home.",bed:"5 Bed • 6 Bath",docs:"Governor's Consent"},
+{id:3,title:"2-Bed Apartment — VI",type:"Rent",price:4500000,price_text:"₦4,500,000 / Year",loc:"Victoria Island, Lagos",img:"https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&q=80",description:"Furnished, gym, lift.",bed:"2 Bed",docs:"Verified"},
+];
+
+// Init Supabase
+if(SUPABASE_URL.startsWith("http")){
+  supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  document.getElementById('syncStatus').textContent = "🟢 LIVE DATABASE CONNECTED";
+  document.getElementById('syncStatus').classList.add('live');
+} else {
+  document.getElementById('syncStatus').textContent = "⚠️ Demo Mode — Paste Supabase Keys to Go Live";
+  document.getElementById('syncStatus').classList.add('offline');
+}
+
+async function loadProperties(){
+  if(supabaseClient){
+    let {data, error} = await supabaseClient.from('properties').select('*').order('created_at',{ascending:false});
+    if(!error && data && data.length>0){ properties=data; }
+    else if(data && data.length===0){
+      // First time: seed default props to Supabase
+      for(let p of defaultProps){
+        await supabaseClient.from('properties').insert({title:p.title,price_text:p.price_text,price:p.price,loc:p.loc,type:p.type,img:p.img,description:p.description,bed:p.bed,docs:p.docs});
+      }
+      let res = await supabaseClient.from('properties').select('*').order('created_at',{ascending:false});
+      properties = res.data || defaultProps;
+    } else { properties = defaultProps; }
+  } else { properties = defaultProps; }
+  render();
+}
+
+function render(){
+  let list = properties.filter(p=>{
+    if(currentFilter!=='all' && p.type!==currentFilter) return false;
+    let q=document.getElementById('searchInput').value.toLowerCase();
+    if(q && !(p.title+p.loc).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  document.getElementById('count').innerText = properties.length;
+  document.getElementById('listings').innerHTML = list.map(p=>`
+   <article class="card" onclick="openModal(${p.id})">
+    <img src="${p.img}" onerror="this.src='https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&q=80'">
+    <div class="card-body"><span class="tag">${p.type} • Verified</span><div class="price">${p.price_text}</div><b>${p.title}</b><div class="loc">📍 ${p.loc}</div><span class="verified">✅ Verified • ${p.docs||'Verified'}</span>
+    <div class="actions"><button class="btn-view" onclick="event.stopPropagation();openModal(${p.id})">View</button><button class="btn-wa" onclick="event.stopPropagation();whatsapp('${p.title}')">WhatsApp</button></div></div>
+   </article>`).join('') || '<p style="padding:20px">No property found.</p>';
+  renderAdminList();
+}
+function renderAdminList(){
+  document.getElementById('adminCount').innerText = properties.length;
+  document.getElementById('adminList').innerHTML = properties.map(p=>`
+   <div class="admin-item"><img src="${p.img}"><div><b>${p.title}</b><br><small>${p.price_text} • ${p.loc}</small></div><button class="btn-edit" onclick="editProperty(${p.id})">Edit</button><button class="btn-del" onclick="deleteProperty(${p.id})">Delete</button></div>`).join('');
+}
+function setFilter(t,el){currentFilter=t;document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('active'));el.classList.add('active');render()}
+function applySearch(){render();document.getElementById('listings').scrollIntoView({behavior:'smooth'})}
+function whatsapp(title){let msg=encodeURIComponent(`Hello Fitiwebs Technologies, I am interested in: ${title}`);window.open(`https://wa.me/${WA_NUMBER}?text=${msg}`,'_blank')}
+function openModal(id){let p=properties.find(x=>x.id==id);
+ document.getElementById('modalBox').innerHTML=`<button class="close" onclick="closeModal('modal')">X</button><img src="${p.img}"><br><br><span class="tag">${p.type} • Verified</span><h2 style="margin:8px 0">${p.title}</h2><div style="font-size:22px;font-weight:800;color:#6B0F2A">${p.price_text}</div><p style="margin:10px 0;color:#555">📍 ${p.loc}<br>🛏️ ${p.bed}<br>📄 ${p.docs}</p><p style="line-height:1.6">${p.description}</p><div class="actions" style="margin-top:16px"><button class="btn-wa" onclick="whatsapp('${p.title}')">💬 WhatsApp</button><button class="btn-view" onclick="window.location.href='tel:+2348103439589'">📞 Call ${CALL_NUMBER}</button></div>`;
+ document.getElementById('modal').classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+function openAdminLogin(){document.getElementById('loginModal').classList.add('open')}
+function loginAdmin(){if(document.getElementById('adminPass').value===ADMIN_PASS){closeModal('loginModal');document.getElementById('adminModal').classList.add('open');renderAdminList()}else{alert('Wrong password!')}}
+
+async function saveProperty(){
+  let title=document.getElementById('f_title').value.trim();
+  let price_text=document.getElementById('f_priceText').value.trim();
+  if(!title||!price_text){alert('Fill Title and Price');return}
+  let data={title,price_text,price:Number(document.getElementById('f_priceNum').value||0),loc:document.getElementById('f_loc').value||'Lagos',type:document.getElementById('f_type').value,img:document.getElementById('f_img').value||'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&q=80',description:document.getElementById('f_desc').value||'Verified by Fitiwebs Technologies.',bed:document.getElementById('f_bed').value||'—',docs:'Verified by Fitiwebs'};
+  if(supabaseClient){
+    if(editId){ await supabaseClient.from('properties').update(data).eq('id',editId); }
+    else { await supabaseClient.from('properties').insert(data); }
+  } else {
+    if(editId){ let i=properties.findIndex(p=>p.id==editId); properties[i]={...properties[i],...data}; }
+    else { data.id=Date.now(); properties.unshift(data); }
+  }
+  resetForm(); await loadProperties(); alert('✅ Saved LIVE! Everyone can see it now.');
+}
+function editProperty(id){let p=properties.find(x=>x.id==id);editId=id;
+ document.getElementById('f_title').value=p.title;document.getElementById('f_priceText').value=p.price_text;document.getElementById('f_priceNum').value=p.price;document.getElementById('f_loc').value=p.loc;document.getElementById('f_type').value=p.type;document.getElementById('f_img').value=p.img;document.getElementById('f_desc').value=p.description;document.getElementById('f_bed').value=p.bed;
+ alert('Editing: '+p.title)}
+async function deleteProperty(id){
+  if(!confirm('Delete this property for everyone?')) return;
+  if(supabaseClient){ await supabaseClient.from('properties').delete().eq('id',id); }
+  else { properties=properties.filter(p=>p.id!=id); }
+  await loadProperties();
+}
+function resetForm(){editId=null;['f_title','f_priceText','f_priceNum','f_loc','f_img','f_desc','f_bed'].forEach(i=>document.getElementById(i).value='')}
+function track(){let id=document.getElementById('clientId').value.trim().toUpperCase();let data={'FT-001':'<b>FT-001 — Gwarimpa</b><br>✅ Paid: ₦12M / ₦18M (67%)<br>📦 Allocation Done'};document.getElementById('trackResult').innerHTML=data[id]||'Not found. WhatsApp 08130289961';}
+document.getElementById('searchInput').addEventListener('input',render);
+document.getElementById('typeFilter').addEventListener('change',e=>{currentFilter=e.target.value;render()});
+loadProperties();
+</script>
+</body>
+</html>
